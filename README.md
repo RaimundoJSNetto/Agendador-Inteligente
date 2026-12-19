@@ -28,7 +28,7 @@ O projeto é desenvolvido em versões. Cada uma já deve ser utilizável por si 
 
 ### v1 – Primeira versão utilizável
 - [x] Ignorar horários que já passaram
-- [ ] Tempo guardado em minutos (permite frações como 1h30)
+- [x] Tempo guardado em minutos (permite frações como 1h30)
 - [ ] Horários livres semanais editáveis (adicionar, remover e modificar)
 - [ ] Atividades avulsas e projetos com atividades (seguem a ordem da lista)
 - [ ] Atividade com duração, prazo e prioridade (1 a 5)
