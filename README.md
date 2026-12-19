@@ -27,7 +27,7 @@ O projeto é desenvolvido em versões. Cada uma já deve ser utilizável por si 
 - [x] Aviso quando uma tarefa não cabe em nenhum bloco
 
 ### v1 – Primeira versão utilizável
-- [ ] Ignorar horários que já passaram
+- [x] Ignorar horários que já passaram
 - [ ] Tempo guardado em minutos (permite frações como 1h30)
 - [ ] Horários livres semanais editáveis (adicionar, remover e modificar)
 - [ ] Atividades avulsas e projetos com atividades (seguem a ordem da lista)
