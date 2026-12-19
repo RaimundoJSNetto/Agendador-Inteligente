@@ -11,11 +11,11 @@ Gosto de organizar meus projetos e atividades, mas a organização pode ficar co
 - Ordena as tarefas por prazo
 - Encaixa cada tarefa no primeiro bloco em que ela cabe e mostra o horário
 - Avisa quando uma tarefa não cabe em nenhum bloco
+- Usar datas reais nos blocos e respeitar os prazos
 
 ## Como rodar
 `python Agendador.py`
 
 ## Próximos passos
-- Usar datas reais nos blocos e respeitar os prazos
 - Entender tarefas escritas em linguagem natural com IA
 - Exportar o resultado para o calendário
