@@ -3,7 +3,7 @@
 Programa em Python que distribui tarefas pelos meus horários livres, respeitando duração e prazo.
 
 ## Por que criei
-Gosto de organizar meus projetos e atividades, mas a organização pode ficar complexa e demorada para um grande polume de afazeres. Este projeto nasceu como uma forma de acelerar o processo e para resolver esse problema.
+Gosto de organizar meus projetos e atividades, mas a organização pode ficar complexa e demorada para um grande volume de afazeres. Este projeto nasceu como uma forma de acelerar o processo e para resolver esse problema.
 
 ## Como funciona hoje
 - Recebe uma lista de tarefas (nome, duração em horas e prazo)
