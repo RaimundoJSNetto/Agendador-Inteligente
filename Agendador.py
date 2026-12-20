@@ -82,6 +82,3 @@ for tarefa in tarefas: # calcula os afazeres com base nos horários livres
 imprimirHorariosLivres(horariosLivres)
 imprimirAfazeres(afazeres) 
 
-
-
-
