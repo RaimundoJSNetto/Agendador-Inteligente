@@ -8,7 +8,7 @@ Gosto de organizar meus projetos e atividades, mas a organização pode ficar co
 
 ## Visão
 
-O objetivo final é conversar com o agendador em linguagem natural. O usuário escreve algo como "fiz só metade disso, reagende o resto" ou "descobri que antes preciso fazer X", e um modelo de linguagem converte a frase em mudanças no estado do planejamento (progresso, nova atividade, adiamento). A IA entende o texto, e o algoritmo cuida do agendamento.
+O objetivo final é conversar com o agendador em linguagem natural. O usuário escreve algo como "fiz só metade disso, reagende o resto" ou "descobri que antes preciso fazer X", e um modelo de linguagem converte a frase em mudanças no estado do planejamento (resultado do dia, nova atividade, adiamento). A IA entende o texto, e o algoritmo cuida do agendamento.
 
 ## Como rodar
 
@@ -18,23 +18,25 @@ O objetivo final é conversar com o agendador em linguagem natural. O usuário e
 
 O projeto é desenvolvido em versões. Cada uma já deve ser utilizável por si só.
 
-### v0 – Protótipo (atual)
-- [x] Tarefas com nome, duração e prazo
+### v0 – Protótipo (concluído)
+- [x] Atividades com nome, duração e prazo
 - [x] Blocos de horário livre gerados com datas reais, a partir de um modelo semanal
 - [x] Mais de um bloco de horário por dia
-- [x] Tarefas ordenadas por prazo
+- [x] Atividades ordenadas por prazo
 - [x] Encaixe no primeiro bloco em que cabe, respeitando o prazo, com horário de início e fim
-- [x] Aviso quando uma tarefa não cabe em nenhum bloco
+- [x] Aviso quando uma atividade não cabe em nenhum bloco
 
-### v1 – Primeira versão utilizável
+### v1 – Primeira versão utilizável (em andamento)
 - [x] Ignorar horários que já passaram
 - [x] Tempo guardado em minutos (permite frações como 1h30)
+- [x] Atividade com id, nome, duração, prazo, prioridade e projeto
+- [x] Plano separado das atividades: cada encaixe é uma alocação (atividade, data, início e fim)
+- [ ] Usar a prioridade (1 a 5) na ordenação do agendamento
 - [ ] Horários livres semanais editáveis (adicionar, remover e modificar)
 - [ ] Atividades avulsas e projetos com atividades (seguem a ordem da lista)
-- [ ] Atividade com duração, prazo e prioridade (1 a 5)
 - [ ] Atividade dividida em vários blocos, quando necessário
 - [ ] Dados salvos em arquivo (JSON)
-- [ ] Registrar o progresso do dia e replanejar o que sobrou
+- [ ] Registrar se o resultado do dia foi satisfatório e replanejar o que não foi cumprido
 
 ### v2 – Planejamento mais inteligente
 - [ ] Pré-requisitos entre atividades
@@ -54,5 +56,8 @@ O projeto é desenvolvido em versões. Cada uma já deve ser utilizável por si 
 ## Decisões de projeto
 
 - O plano é sempre recalculável a partir do estado atual (atividades pendentes, horários e data de hoje). Replanejar é rodar o planejador de novo.
+- O agendador não altera os dados que recebe: com a mesma entrada, devolve sempre o mesmo plano.
+- A atividade guarda só o que o usuário informa. O plano (as alocações) é um resultado separado, que pode ser descartado e recalculado.
+- O acompanhamento diário avalia se o planejado foi satisfatório, sem exigir que o usuário informe o progresso em minutos.
 - O agendamento usa uma heurística gulosa. Ela é rápida e boa o suficiente, mas não garante a solução ótima.
 - O tempo é guardado em minutos inteiros, para evitar erros de arredondamento.
