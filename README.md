@@ -31,7 +31,7 @@ O projeto é desenvolvido em versões. Cada uma já deve ser utilizável por si 
 - [x] Tempo guardado em minutos (permite frações como 1h30)
 - [x] Atividade com id, nome, duração, prazo, prioridade e projeto
 - [x] Plano separado das atividades: cada encaixe é uma alocação (atividade, data, início e fim)
-- [ ] Usar a prioridade (1 a 5) na ordenação do agendamento
+- [x] Usar a prioridade (1 a 5) na ordenação do agendamento
 - [ ] Horários livres semanais editáveis (adicionar, remover e modificar)
 - [ ] Atividades avulsas e projetos com atividades (seguem a ordem da lista)
 - [ ] Atividade dividida em vários blocos, quando necessário

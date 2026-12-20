@@ -31,6 +31,7 @@ def criarHorariosLivres(disponibilidade): # gera a lista de horarios livres, com
     return horariosLivres
 
 def criarAtividade(id, nome, duracao, prazo, projeto = None, prioridade = 3):
+    # quanto maior o valor, maior a prioridade, para este campo
     return {"id": id, "nome": nome, "duracao": duracao, "prazo": prazo, "projeto": projeto, "prioridade": prioridade}
 
 def imprimirHorariosLivres(blocos): # imprime os blocos de horarios livres
@@ -39,16 +40,17 @@ def imprimirHorariosLivres(blocos): # imprime os blocos de horarios livres
 
 def imprimirAtividades(alocacoes, naoEncaixados):
     for alocacao in alocacoes:
-        print(f"'{alocacao["atividade"]['nome']}' cabe {alocacao['dia']} ({formatarDado(alocacao['data'])}) das {formatarMinutos(alocacao['inicio'])} às {formatarMinutos(alocacao['fim'])}")
+        print(f"'{alocacao['atividade']['nome']}' cabe {alocacao['dia']} ({formatarDado(alocacao['data'])}) das {formatarMinutos(alocacao['inicio'])} às {formatarMinutos(alocacao['fim'])}")
     for atividade in naoEncaixados:
         print(f"'{atividade['nome']}' não coube em nenhum dia")
 
-def agendar(afazeres, horariosLivres): # cria o planejamento com base nos afazeres e nos horários livres
+def agendar(afazeres, horariosLivres): # cria o planejamento com base nos afazeres e nos horarios livres
     blocos = [bloco.copy() for bloco in horariosLivres]
     alocacoes = []
     naoEncaixados = []
+    afazeresOrdenados = sorted(afazeres, key=lambda a: (a["prazo"], -a["prioridade"]))
 
-    for atividade in afazeres: 
+    for atividade in afazeresOrdenados: 
         encaixou = False
         for bloco in blocos:
             cabeNoTempo = atividade["duracao"] <= bloco["fim"] - bloco["inicio"]
@@ -68,7 +70,7 @@ def agendar(afazeres, horariosLivres): # cria o planejamento com base nos afazer
 
 disponibilidade = {
     0: [
-        (horasParaMinutos(8, 30), horasParaMinutos(12))
+        (horasParaMinutos(8), horasParaMinutos(12))
     ],
     1: [
         (horasParaMinutos(8), horasParaMinutos(11)),
@@ -91,11 +93,10 @@ disponibilidade = {
 horariosLivres = criarHorariosLivres(disponibilidade)
 
 afazeres = [
-    criarAtividade(1, "Estruturar o estudo dos projetos pessoais", horasParaMinutos(2), dataParaDado("24/12/2026")),
-    criarAtividade(2, "Estruturar o estudo de xadrez", horasParaMinutos(2), dataParaDado("31/12/2026")),
-    criarAtividade(3, "Estruturar o estudo a IC", horasParaMinutos(1, 30), dataParaDado("31/12/2026"))
+    criarAtividade(1, "Estruturar o estudo dos projetos pessoais", horasParaMinutos(2), dataParaDado("24/12/2026"), prioridade=1),
+    criarAtividade(2, "Estruturar o estudo de xadrez", horasParaMinutos(2), dataParaDado("31/12/2026"), prioridade=2),
+    criarAtividade(3, "Estruturar o estudo a IC", horasParaMinutos(2), dataParaDado("31/12/2026"), prioridade=3)
 ]
-afazeres.sort(key=lambda a: a["prazo"])
 
 
 
