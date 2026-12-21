@@ -20,7 +20,3 @@ def agendar(atividades, horariosLivres): # atribui as atividades ados blocos de 
             naoEncaixados.append(atividade)
     return alocacoes, naoEncaixados
 
-def planejar(atividades, disponibilidade): # calcula os blocos livres dos proximos 14 dias e planeja a realizacao das atividades
-    horariosLivres = criarHorariosLivres(disponibilidade) # gera os blocos livres dos proximos 14 dias
-    return agendar(atividades, horariosLivres)
-

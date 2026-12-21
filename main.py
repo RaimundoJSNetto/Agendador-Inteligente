@@ -1,8 +1,11 @@
 from tempo import horasParaMinutos, dataParaDado
 from disponibilidade import criarHorariosLivres, aumentarDisponibilidade, reduzirDisponibilidade
 from atividades import criarAtividade
+from projetos import criarProjeto, adicionarAtividadeAoProjeto, getProjeto, removerAtividadeDoProjeto, reordenarAtividadeNaListaDoProjeto
 from agendador import agendar
-from apresentacao import imprimirAtividades, imprimirDisponibilidade, imprimirHorariosLivres
+from apresentacao import imprimirAlocacoes, imprimirDisponibilidade, imprimirHorariosLivres
+from dados import atividades, projetos
+from apresentacao import imprimirAtividades
 
 def main():
     disponibilidade = {
@@ -26,15 +29,24 @@ def main():
         ]
     }
 
-    atividades = [
-        criarAtividade(1, "Estruturar o estudo dos projetos pessoais", horasParaMinutos(2), dataParaDado("27/12/2026"), prioridade=1),
-        criarAtividade(2, "Estruturar o estudo de xadrez", horasParaMinutos(2), dataParaDado("31/12/2026"), prioridade=2),
-        criarAtividade(3, "Estruturar o estudo a IC", horasParaMinutos(2), dataParaDado("31/12/2026"), prioridade=3)
-    ]
+    projeto = criarProjeto("Projeto duração", "Teste", "10/01/2027")
+    
+    a1 = criarAtividade("A", "Teste A", 2, "05/01/2027")
+    a2 = criarAtividade("B", "Teste B", 3, "06/01/2027")
 
-    horariosLivres = criarHorariosLivres(disponibilidade)
+    adicionarAtividadeAoProjeto(a1["id"], projeto["id"])
+    adicionarAtividadeAoProjeto(a2["id"], projeto["id"])
+
+    print(projeto["duracaoTotal"])
+
+    removerAtividadeDoProjeto(a1["id"], projeto["id"])
+
+    print(projeto["duracaoTotal"])
+
+
+    '''horariosLivres = criarHorariosLivres(disponibilidade)
     alocacoes, naoEncaixados = agendar(atividades, horariosLivres)
-    imprimirAtividades(alocacoes, naoEncaixados)
+    imprimirAlocacoes(alocacoes, naoEncaixados)'''
 
 if __name__ == "__main__":
     main()

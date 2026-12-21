@@ -1,3 +1,5 @@
+from dados import atividades, gerarIdAtividade, adicionarAtividadeAosDados
+
 '''
 import json
 def salvarAtividades(atividades, caminho="atividades.json"):
@@ -20,6 +22,14 @@ def carregarAtividades(caminho="atividades.json"):
     return dados
 '''
 
-def criarAtividade(id, nome, duracao, prazo, projeto = None, prioridade = 3):
+def getAtividade(idAtividade):
+    for atividade in atividades:
+        if atividade["id"] == idAtividade:
+            return atividade
+    return None
+
+def criarAtividade(nome, descricao, duracao, prazo, prioridade = 3):
     # quanto maior o valor, maior a prioridade, para este campo
-    return {"id": id, "nome": nome, "duracao": duracao, "prazo": prazo, "projeto": projeto, "prioridade": prioridade}
+    atividade = {"id": gerarIdAtividade(), "nome": nome, "descricao": descricao, "prazo": prazo, "prioridade": prioridade, "projeto": None, "duracao": duracao}
+    adicionarAtividadeAosDados(atividade)
+    return atividade
