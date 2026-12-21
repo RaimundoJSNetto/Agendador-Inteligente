@@ -32,11 +32,12 @@ O projeto é desenvolvido em versões. Cada uma já deve ser utilizável por si 
 - [x] Atividade com id, nome, duração, prazo, prioridade e projeto
 - [x] Plano separado das atividades: cada encaixe é uma alocação (atividade, data, início e fim)
 - [x] Usar a prioridade (1 a 5) na ordenação do agendamento
-- [ ] Horários livres semanais editáveis (adicionar, remover e modificar)
+- [x] Funções de aumentar e reduzir disponibilidade
 - [ ] Atividades avulsas e projetos com atividades (seguem a ordem da lista)
 - [ ] Atividade dividida em vários blocos, quando necessário
 - [ ] Dados salvos em arquivo (JSON)
-- [ ] Registrar se o resultado do dia foi satisfatório e replanejar o que não foi cumprido
+- [ ] Menu no terminal para editar os horários
+- [ ] Replanejar projetos e atividades
 
 ### v2 – Planejamento mais inteligente
 - [ ] Pré-requisitos entre atividades
