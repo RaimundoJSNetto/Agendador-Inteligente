@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+import json
 
 def horasParaMinutos(horas, minutos=0):
     return horas*60 + minutos
@@ -11,6 +12,27 @@ def dataParaDado(data):
 
 def formatarDado(dado):
     return dado.strftime('%d/%m/%Y')
+
+'''
+def salvarAtividades(atividades, caminho="atividades.json"):
+    paraSalvar = []
+    for atividade in atividades:
+        copia = atividade.copy()
+        copia["prazo"] = formatarDado(copia["prazo"])
+        paraSalvar.append(copia)
+    with open(caminho, "w", encoding="utf-8") as arquivo:
+        json.dump(paraSalvar, arquivo, ensure_ascii=False, indent=2)
+
+def carregarAtividades(caminho="atividades.json"):
+    try:
+        with open(caminho, "r", encoding="utf-8") as arquivo:
+            dados = json.load(arquivo)
+    except FileNotFoundError:
+        return []
+    for atividade in dados:
+        atividade["prazo"] = dataParaDado(atividade["prazo"])
+    return dados
+'''
 
 def criarHorariosLivres(disponibilidade): # gera a lista de horarios livres, com base na disponibilidade
     diasSemana = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
@@ -33,6 +55,51 @@ def criarHorariosLivres(disponibilidade): # gera a lista de horarios livres, com
 def criarAtividade(id, nome, duracao, prazo, projeto = None, prioridade = 3):
     # quanto maior o valor, maior a prioridade, para este campo
     return {"id": id, "nome": nome, "duracao": duracao, "prazo": prazo, "projeto": projeto, "prioridade": prioridade}
+
+def imprimirDisponibilidade(disponibilidade):
+    diasSemana = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
+    for dia, blocos in disponibilidade.items():
+        for inicio, fim in blocos:
+            print(f"{diasSemana[dia]}: das {formatarMinutos(inicio)} às {formatarMinutos(fim)}")
+
+def validarBloco(dia, inicio, fim):
+    if not(fim > inicio and inicio>=0 and fim <= horasParaMinutos(23, 59)): # verifica se o intervalo de tempo e valido
+        print("Intervalo de disponibilidade inválido")
+        return False
+    if not(dia >= 0 and dia <= 6): # verifica se o dia e valido
+        print("Dia inválido")
+        return False
+    return True
+
+def aumentarDisponibilidade(disponibilidade, dia, inicio, fim):
+    if not validarBloco(dia, inicio, fim):
+        return
+    intervalos = disponibilidade.get(dia, []) + [(inicio, fim)]
+    intervalos.sort()
+    resultado = []
+    for ultimoInicio, ultimoFim in intervalos:
+        if resultado and ultimoInicio <= resultado[-1][1]:
+            # encosta ou se sobrepõe ao último guardado: funda os dois
+            resultado[-1] = (resultado[-1][0], max(resultado[-1][1], ultimoFim))   # o fim é o maior dos dois
+        else:
+            resultado.append((ultimoInicio, ultimoFim))
+    disponibilidade[dia] = resultado
+
+def reduzirDisponibilidade(disponibilidade, dia, inicio, fim):
+    if not validarBloco(dia, inicio, fim):
+        return
+    resultado = []
+    for a, b in disponibilidade.get(dia, []):
+        fimEsquerda = min(b, inicio)    # ate onde sobra antes do corte
+        inicioDireita = max(a, fim)     # a partir de onde sobra depois do corte
+        if a < fimEsquerda:   
+            resultado.append((a, fimEsquerda))
+        if inicioDireita < b:   
+            resultado.append((inicioDireita, b))
+    if resultado:
+        disponibilidade[dia] = resultado
+    else:
+        disponibilidade.pop(dia, None)   # dia sem horario some do dicionario
 
 def imprimirHorariosLivres(blocos): # imprime os blocos de horarios livres
     for bloco in blocos:
@@ -104,6 +171,25 @@ afazeres = [
 
 
 #imprimirHorariosLivres(horariosLivres)
-alocacoes, naoEncaixados = agendar(afazeres, horariosLivres)
-imprimirAtividades(alocacoes, naoEncaixados) 
+
+#alocacoes, naoEncaixados = agendar(afazeres, horariosLivres)
+#imprimirAtividades(alocacoes, naoEncaixados) 
+
+print("Disponibilidade Antes:\n")
+aumentarDisponibilidade(disponibilidade, 5, horasParaMinutos(14), horasParaMinutos(17))
+aumentarDisponibilidade(disponibilidade, 5, horasParaMinutos(18), horasParaMinutos(20))
+imprimirDisponibilidade(disponibilidade)
+print("\n" + "-"*25)
+print("Disponibilidade depois:\n")
+
+#reduzirDisponibilidade(disponibilidade, 5, horasParaMinutos(0), horasParaMinutos(23, 59))
+'''
+reduzirDisponibilidade(disponibilidade, 5, horasParaMinutos(14), horasParaMinutos(17))
+reduzirDisponibilidade(disponibilidade, 5, horasParaMinutos(8), horasParaMinutos(11))
+'''
+reduzirDisponibilidade(disponibilidade, 5, horasParaMinutos(0), horasParaMinutos(23))
+#aumentarDisponibilidade(disponibilidade, 5, horasParaMinutos(8), horasParaMinutos(17))
+
+imprimirDisponibilidade(disponibilidade)
+
 
