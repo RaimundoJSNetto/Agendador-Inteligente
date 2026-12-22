@@ -67,17 +67,17 @@ def removerAtividadeDoProjeto(idAtividade, idProjeto):
     atividade["projeto"] = None
     return True
 
-
 def reordenarAtividadeNaListaDoProjeto(idAtividade, idProjeto, novaPosicao):
     resultado = validarAssociacaoAtividadeProjeto(idAtividade, idProjeto)
     if resultado is None:
         return False
-    atividade, projeto = resultado
+    projeto = getProjeto(idProjeto)
 
-    if novaPosicao != projeto["atividades"].index(atividade) and (novaPosicao >= 0 and novaPosicao <= len(projeto["atividades"]) - 1):
-        posicaoAtual = projeto["atividades"].index(atividade)
+    posicaoAtual = projeto["atividades"].index(idAtividade)
+
+    if novaPosicao != posicaoAtual and 0 <= novaPosicao < len(projeto["atividades"]):
         projeto["atividades"].pop(posicaoAtual)
-        projeto["atividades"].insert(novaPosicao, atividade)
+        projeto["atividades"].insert(novaPosicao, idAtividade)
         return True
     return False
 
@@ -92,4 +92,50 @@ def duracaoTotalDoProjeto(idProjeto):
         duracaoTotal += atividade["duracao"]
 
     return duracaoTotal
+
+def verificarConsistencia(projetos, atividades):
+    inconsistencias = []
+    atividadesProjetos = {}
+    atividadesPorId = {atividade["id"]: atividade for atividade in atividades}
+    projetosPorId = {projeto["id"]: projeto for projeto in projetos}
+
+    for projeto in projetos:
+        atividadesInexistentes = []
+        atividadesNaoReferenciamProjeto = []
+
+        for idAtividade in projeto["atividades"]:
+            atividade = atividadesPorId.get(idAtividade)
+            if atividade is None: # verifica a existencia da atividade
+                atividadesInexistentes.append(idAtividade)
+                continue
+            elif atividade["projeto"] != projeto["id"]: # verifica se a atividade aponta para o projeto
+                atividadesNaoReferenciamProjeto.append(idAtividade)
+            atividadesProjetos.setdefault(idAtividade, []).append(projeto["id"])
+
+        if atividadesInexistentes or atividadesNaoReferenciamProjeto:
+            inconsistencias.append({"idProjeto": projeto["id"], "atividadesInexistentes": atividadesInexistentes, "atividadesNaoReferenciamProjeto": atividadesNaoReferenciamProjeto})
+        
+    for atividade in atividades:
+        projetosInexistentes = []
+        atividadeNaoReferenciadaPeloProjeto = []
+
+        if atividade["projeto"] is not None: # verifica se a atividade e avulsa ou nao
+            projeto = projetosPorId.get(atividade["projeto"])
+            if projeto is None: # verifica a existencia do projeto
+                projetosInexistentes.append(atividade["projeto"])
+            elif atividade["id"] not in projeto["atividades"]: # verifica se o projeto aponta para a atividade
+                atividadeNaoReferenciadaPeloProjeto.append(projeto["id"])
+
+        if projetosInexistentes or atividadeNaoReferenciadaPeloProjeto:
+            inconsistencias.append({"idAtividade": atividade["id"], "projetosInexistentes": projetosInexistentes, "atividadeNaoReferenciadaPeloProjeto": atividadeNaoReferenciadaPeloProjeto})
+
+    atividadesSemDependenciaExclusiva = []
+    for idAtividade, projetosDaAtividade in atividadesProjetos.items():
+        if(len(set(projetosDaAtividade)) > 1):
+            atividadesSemDependenciaExclusiva.append((idAtividade, projetosDaAtividade))
+
+    if atividadesSemDependenciaExclusiva:
+        inconsistencias.append({"atividadesSemDependenciaExclusiva": atividadesSemDependenciaExclusiva})
+        
+    return inconsistencias
 

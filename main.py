@@ -1,7 +1,7 @@
 from tempo import horasParaMinutos, textoParaData
 from disponibilidade import criarBlocos, aumentarDisponibilidade, reduzirDisponibilidade
 from atividades import criarAtividade
-from projetos import criarProjeto, adicionarAtividadeAoProjeto, getProjeto, removerAtividadeDoProjeto, reordenarAtividadeNaListaDoProjeto, duracaoTotalDoProjeto
+from projetos import criarProjeto, adicionarAtividadeAoProjeto, getProjeto, removerAtividadeDoProjeto, reordenarAtividadeNaListaDoProjeto, duracaoTotalDoProjeto, verificarConsistencia
 from agendador import agendar
 from apresentacao import imprimirProjeto
 from dados import atividades, projetos
@@ -30,22 +30,8 @@ def main():
         ]
     }
 
-    # preparar
-    projeto = criarProjeto("P1", "teste", textoParaData("27/12/2026"))
-    a = criarAtividade("A", "x", 120, textoParaData("27/12/2026"))
-    b = criarAtividade("B", "x", 180, textoParaData("27/12/2026"))
-    adicionarAtividadeAoProjeto(a["id"], projeto["id"])
-    adicionarAtividadeAoProjeto(b["id"], projeto["id"])
+    
 
-    # agir + olhar
-    imprimirProjeto(projeto["id"])
-
-    # afirmar
-    assert duracaoTotalDoProjeto(projeto["id"]) == 300
-
-    a["duracao"] = 300
-    assert duracaoTotalDoProjeto(projeto["id"]) == 480
-    imprimirProjeto(projeto["id"])    # olhe: deve mostrar 8h00
 
 if __name__ == "__main__":
     main()
