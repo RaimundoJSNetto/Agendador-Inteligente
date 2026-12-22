@@ -1,11 +1,12 @@
-from tempo import horasParaMinutos, dataParaDado
-from disponibilidade import criarHorariosLivres, aumentarDisponibilidade, reduzirDisponibilidade
+from tempo import horasParaMinutos, textoParaData
+from disponibilidade import criarBlocos, aumentarDisponibilidade, reduzirDisponibilidade
 from atividades import criarAtividade
-from projetos import criarProjeto, adicionarAtividadeAoProjeto, getProjeto, removerAtividadeDoProjeto, reordenarAtividadeNaListaDoProjeto
+from projetos import criarProjeto, adicionarAtividadeAoProjeto, getProjeto, removerAtividadeDoProjeto, reordenarAtividadeNaListaDoProjeto, duracaoTotalDoProjeto
 from agendador import agendar
-from apresentacao import imprimirAlocacoes, imprimirDisponibilidade, imprimirHorariosLivres
+from apresentacao import imprimirProjeto
 from dados import atividades, projetos
 from apresentacao import imprimirAtividades
+from tempo import textoParaData
 
 def main():
     disponibilidade = {
@@ -29,24 +30,22 @@ def main():
         ]
     }
 
-    projeto = criarProjeto("Projeto duração", "Teste", "10/01/2027")
-    
-    a1 = criarAtividade("A", "Teste A", 2, "05/01/2027")
-    a2 = criarAtividade("B", "Teste B", 3, "06/01/2027")
+    # preparar
+    projeto = criarProjeto("P1", "teste", textoParaData("27/12/2026"))
+    a = criarAtividade("A", "x", 120, textoParaData("27/12/2026"))
+    b = criarAtividade("B", "x", 180, textoParaData("27/12/2026"))
+    adicionarAtividadeAoProjeto(a["id"], projeto["id"])
+    adicionarAtividadeAoProjeto(b["id"], projeto["id"])
 
-    adicionarAtividadeAoProjeto(a1["id"], projeto["id"])
-    adicionarAtividadeAoProjeto(a2["id"], projeto["id"])
+    # agir + olhar
+    imprimirProjeto(projeto["id"])
 
-    print(projeto["duracaoTotal"])
+    # afirmar
+    assert duracaoTotalDoProjeto(projeto["id"]) == 300
 
-    removerAtividadeDoProjeto(a1["id"], projeto["id"])
-
-    print(projeto["duracaoTotal"])
-
-
-    '''horariosLivres = criarHorariosLivres(disponibilidade)
-    alocacoes, naoEncaixados = agendar(atividades, horariosLivres)
-    imprimirAlocacoes(alocacoes, naoEncaixados)'''
+    a["duracao"] = 300
+    assert duracaoTotalDoProjeto(projeto["id"]) == 480
+    imprimirProjeto(projeto["id"])    # olhe: deve mostrar 8h00
 
 if __name__ == "__main__":
     main()

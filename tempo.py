@@ -8,8 +8,8 @@ def horasParaMinutos(horas, minutos=0):
 def formatarMinutos(minutos):
     return f"{minutos//60}h{minutos%60:02d}"
 
-def dataParaDado(data):
-    return datetime.strptime(data, "%d/%m/%Y")
+def textoParaData(data):
+    return datetime.strptime(data, "%d/%m/%Y").date()
 
-def formatarDado(dado):
+def dataParaTexto(dado):
     return dado.strftime('%d/%m/%Y')

@@ -40,10 +40,10 @@ def reduzirDisponibilidade(disponibilidade, dia, inicio, fim):
     else:
         disponibilidade.pop(dia, None)   # dia sem horario some do dicionario
 
-def criarHorariosLivres(disponibilidade): # gera a lista de horarios livres, com base na disponibilidade
+def criarBlocos(disponibilidade): # gera a lista de horarios livres, com base na disponibilidade
     hoje = datetime.today().date()
     horaAtual = datetime.now()
-    horariosLivres = []
+    blocos = []
 
     for i in range(14): 
         data = hoje + timedelta(days=i)
@@ -52,7 +52,7 @@ def criarHorariosLivres(disponibilidade): # gera a lista de horarios livres, com
                 if data == hoje:
                     inicio = max(inicio, horaAtual.hour*60+horaAtual.minute)
                 if inicio < fim:
-                    horariosLivres.append(
+                    blocos.append(
                         {"data": data, "dia": DIAS_SEMANA[data.weekday()], "inicio": inicio, "fim": fim}
                     )
-    return horariosLivres
+    return blocos
