@@ -59,64 +59,82 @@ Objetivo: validar a lógica básica de distribuição de atividades em horários
 
 ## v1 – Primeira versão utilizável
 
-<ins>Em andamento</ins>
+**Em andamento**
 
-Objetivo: construir um agendador funcional, com suporte a atividades avulsas, projetos, disponibilidade editável e replanejamento.
+Objetivo: construir um agendador funcional, com suporte a atividades avulsas, projetos, disponibilidade editável, persistência e replanejamento.
 
 ### 1. Estrutura de dados e gerenciamento de atividades e projetos
 
-Objetivo: estabelecer a estrutura necessária para representar atividades, projetos e suas relações.
+Objetivo: estabelecer uma estrutura consistente para representar atividades, projetos e suas relações.
 
 **1.1. Cadastro e identificação**
 
-- [x] Criar atividades com IDs gerados automaticamente.
-- [x] Criar projetos com IDs gerados automaticamente.
-- [x] Definir os atributos de uma atividade: ID, nome, descrição, duração, prazo, prioridade e projeto.
-- [x] Definir os atributos de um projeto: ID, nome, descrição, prazo, prioridade, atividades e duração total.
-- [x] Consultar atividades pelo ID.
-- [x] Consultar projetos pelo ID.
-- [x] Criar atividades avulsas, sem associação a projetos.
+- [x] Criar atividades e projetos com IDs gerados automaticamente.
+- [x] Definir os atributos de atividades e projetos.
+- [x] Consultar atividades e projetos pelo ID.
+- [x] Criar atividades avulsas.
+- [x] Converter os prazos informados em texto (`dd/mm/aaaa`) para objetos `date`.
+- [x] Calcular a duração total de um projeto sob demanda, por meio de `duracaoTotal(projeto)`.
+- [x] Corrigir a função `imprimirAtividades`.
 
-**1.2. Gerenciamento das atividades de um projeto**
+**1.2. Gerenciamento das relações entre atividades e projetos**
 
-- [x] Adicionar atividades a um projeto.
+- [x] Fazer os projetos armazenarem apenas os IDs das atividades.
+- [x] Adicionar atividades a projetos.
 - [x] Impedir que uma atividade pertença a mais de um projeto.
-- [x] Remover atividades de um projeto.
-- [x] Reordenar atividades dentro de um projeto.
-- [x] Atualizar a duração total do projeto ao adicionar ou remover atividades.
-- [x] Testar as operações de associação, remoção e reordenação.
+- [x] Remover atividades de projetos sem excluí-las do sistema.
+- [x] Reordenar atividades dentro de projetos.
+- [x] Implementar `verificarConsistencia()` para validar as associações.
+- [x] Testar os principais cenários de inconsistência utilizando `assert`.
+- [ ] Detectar IDs repetidos na lista de atividades de um mesmo projeto.
+- [ ] Implementar a exclusão de uma atividade, removendo também sua referência do projeto.
+- [ ] Implementar a exclusão de um projeto, liberando suas atividades como avulsas.
 
-**1.3. Edição e consistência dos dados**
+**1.3. Edição e validação**
 
-- [ ] Permitir alterar os dados de uma atividade.
-- [ ] Permitir alterar os dados de um projeto.
-- [ ] Atualizar a duração total do projeto quando a duração de uma atividade for alterada.
-- [ ] Garantir que as associações entre atividades e projetos permaneçam consistentes após as operações de edição.
+- [ ] Criar funções para editar atividades.
+- [ ] Criar funções para editar projetos.
+- [ ] Atualizar os dados relacionados quando a duração de uma atividade for alterada.
+- [ ] Garantir a consistência das associações após as operações de edição.
+- [ ] Validar entradas: nome não vazio, duração inteira maior que zero e prioridade entre 1 e 5.
+- [ ] Definir o comportamento das operações quando os dados informados forem inválidos.
+- [ ] Definir se reordenar uma atividade para sua posição atual será considerado sucesso ou falha.
+
+**1.4. Organização do estado e identificadores**
+
+- [ ] Criar `resetarDados()` para reinicializar o estado em memória durante os testes.
+- [ ] Mover a disponibilidade para o estado central do programa.
+- [ ] Padronizar a nomenclatura de variáveis e funções.
+- [ ] Garantir que os identificadores não sejam reutilizados após a exclusão de registros.
 
 ### 2. Revisão da disponibilidade e geração de blocos livres
 
-Objetivo: revisar a estrutura de disponibilidade e garantir que a geração dos blocos livres represente corretamente os horários em que o usuário pode executar atividades.
+Objetivo: revisar a estrutura de disponibilidade e garantir que os intervalos gerados representem corretamente os horários em que o usuário pode executar atividades.
 
-**2.1. Estrutura da disponibilidade**
+**2.1. Estrutura e gerenciamento da disponibilidade**
 
-- [ ] Revisar a representação dos horários disponíveis na semana.
+- [ ] Revisar a representação da disponibilidade semanal.
 - [ ] Revisar as operações de adição, remoção, aumento e redução de disponibilidade.
-- [ ] Definir e validar as regras para intervalos inválidos, duplicados ou sobrepostos.
+- [ ] Validar intervalos inválidos, duplicados ou sobrepostos.
 - [ ] Garantir a consistência dos dados após alterações na disponibilidade.
+- [ ] Retirar os `print` das funções de gerenciamento e validação, deixando a apresentação das mensagens sob responsabilidade da interface.
 
 **2.2. Geração dos blocos livres**
 
 - [ ] Gerar blocos de horários com datas reais a partir da disponibilidade semanal.
 - [ ] Permitir múltiplos blocos em um mesmo dia.
 - [ ] Ignorar horários que já passaram.
+- [ ] Permitir informar o horário atual à função de geração, utilizando o horário do sistema como padrão.
 - [ ] Garantir que os blocos gerados sejam válidos, não sobrepostos e estejam organizados cronologicamente.
 - [ ] Testar diferentes configurações de disponibilidade e datas.
+- [ ] Verificar o tratamento de intervalos que terminam à meia-noite.
 
 ### 3. Estrutura de alocações
 
 Objetivo: estabelecer como as atividades serão associadas aos intervalos disponíveis durante o planejamento.
 
-- [ ] Definir a estrutura de uma alocação, incluindo atividade, início, término e duração.
+- [ ] Definir a estrutura de uma alocação, incluindo ID da atividade, início, término e duração.
+- [ ] Armazenar o ID da atividade, em vez de seu dicionário completo.
 - [ ] Manter as alocações separadas dos dados originais das atividades.
 - [ ] Garantir que uma alocação esteja contida em um bloco disponível.
 - [ ] Impedir que diferentes alocações ocupem simultaneamente o mesmo intervalo.
@@ -135,14 +153,14 @@ Objetivo: adaptar a lógica de agendamento do protótipo para trabalhar com as n
 
 **4.2. Agendamento de atividades avulsas**
 
-- [ ] Identificar e reunir as atividades que não pertencem a projetos.
+- [ ] Identificar as atividades que não pertencem a projetos.
 - [ ] Agendar atividades avulsas nos blocos disponíveis.
 - [ ] Respeitar a duração e o prazo de cada atividade.
 
 **4.3. Agendamento de projetos**
 
 - [ ] Identificar as atividades pertencentes a cada projeto.
-- [ ] Garantir que as atividades de cada projeto sejam agendadas na ordem definida pelo usuário.
+- [ ] Garantir que as atividades sejam agendadas na ordem definida pelo usuário.
 - [ ] Impedir que uma atividade posterior seja agendada antes do término de sua predecessora.
 - [ ] Permitir que diferentes projetos sejam planejados simultaneamente.
 - [ ] Garantir que atividades de projetos diferentes sejam tratadas de forma independente.
@@ -150,7 +168,7 @@ Objetivo: adaptar a lógica de agendamento do protótipo para trabalhar com as n
 **4.4. Integração do agendamento**
 
 - [ ] Integrar atividades avulsas e atividades de projetos no mesmo planejamento.
-- [ ] Garantir que o agendador respeite os prazos de todas as atividades.
+- [ ] Garantir que os prazos sejam respeitados.
 - [ ] Informar quando uma atividade não puder ser agendada.
 
 ### 5. Aprimoramento e validação do agendador
@@ -159,20 +177,23 @@ Objetivo: aprimorar o comportamento do algoritmo e garantir que ele funcione de 
 
 **5.1. Sistema de prioridades**
 
-- [ ] Definir como as prioridades das atividades influenciam a ordem de agendamento.
-- [ ] Definir se a prioridade dos projetos será utilizada ou descartada.
+- [ ] Definir como as prioridades individuais das atividades influenciam a ordem de agendamento.
+- [ ] Decidir se os projetos terão prioridade própria ou se somente as prioridades das atividades serão utilizadas.
 - [ ] Garantir que as prioridades não violem a ordem interna dos projetos.
 
 **5.2. Distribuição de atividades em vários blocos**
 
 - [ ] Permitir distribuir uma atividade entre diferentes blocos de horário.
 - [ ] Controlar o tempo restante de cada atividade durante o agendamento.
-- [ ] Garantir que a soma das alocações corresponda à duração original da atividade.
+- [ ] Garantir que a soma das alocações corresponda à duração original da atividade quando ela estiver completamente planejada.
 - [ ] Respeitar os prazos durante a distribuição.
 - [ ] Informar quando não houver tempo disponível suficiente para concluir uma atividade.
 
 **5.3. Testes e validação**
 
+- [ ] Organizar os testes em arquivos separados do programa principal.
+- [ ] Criar testes para as operações de gerenciamento de atividades e projetos.
+- [ ] Criar testes para as operações de disponibilidade.
 - [ ] Testar o agendamento de atividades avulsas.
 - [ ] Testar projetos com diferentes quantidades de atividades.
 - [ ] Testar vários projetos simultaneamente.
@@ -187,34 +208,49 @@ Objetivo: aprimorar o comportamento do algoritmo e garantir que ele funcione de 
 
 Objetivo: garantir que as informações cadastradas permaneçam disponíveis entre diferentes execuções do programa.
 
-- [ ] Definir a estrutura dos arquivos JSON.
+**6.1. Estrutura e serialização**
+
+- [ ] Definir um arquivo `dados.json` com atividades, projetos, disponibilidade, próximos IDs e versão do formato.
 - [ ] Salvar atividades e seus atributos.
-- [ ] Salvar projetos e seus atributos.
-- [ ] Salvar as relações entre atividades e projetos, preservando a ordem das listas.
+- [ ] Salvar projetos e seus atributos, preservando os IDs e a ordem das atividades.
 - [ ] Salvar a disponibilidade semanal.
-- [ ] Persistir os identificadores ou reconstruí-los corretamente ao carregar os dados.
+- [ ] Salvar o estado de conclusão das atividades.
+- [ ] Converter datas para o formato ISO (`aaaa-mm-dd`).
+- [ ] Tratar a conversão de chaves numéricas e tuplas da disponibilidade durante a serialização e leitura.
+- [ ] Configurar o `.gitignore` para impedir o envio dos dados pessoais ao repositório.
+
+**6.2. Carregamento e validação**
+
+- [ ] Criar o módulo `persistencia.py`, isolando a lógica de JSON.
 - [ ] Carregar os dados automaticamente ao iniciar o programa.
-- [ ] Garantir que os dados carregados mantenham a consistência das relações e dos identificadores.
+- [ ] Restaurar corretamente os próximos identificadores.
+- [ ] Executar `verificarConsistencia()` após carregar os dados.
+- [ ] Tratar arquivos inexistentes ou corrompidos com mensagens claras.
+- [ ] Garantir que os dados carregados preservem a consistência das relações.
+- [ ] Gravar em arquivo temporário e renomear após a conclusão da gravação.
 
 ### 7. Interface simples no terminal
 
 Objetivo: permitir o acesso às funcionalidades principais do programa sem precisar modificar diretamente o código.
 
 - [ ] Criar um menu simples e interativo.
-- [ ] Permitir cadastrar e consultar atividades e projetos.
-- [ ] Permitir gerenciar as atividades de cada projeto.
+- [ ] Permitir cadastrar, consultar, editar e excluir atividades.
+- [ ] Permitir criar e gerenciar projetos.
 - [ ] Permitir visualizar e editar a disponibilidade.
 - [ ] Permitir gerar e visualizar o planejamento.
 - [ ] Validar as entradas do usuário.
 - [ ] Integrar as operações à persistência dos dados.
+- [ ] Manter a interface separada da lógica de gerenciamento e agendamento.
 
 ### 8. Replanejamento de atividades e projetos
 
 Objetivo: permitir que o usuário modifique seu planejamento e gere novas alocações a partir dos dados atualizados.
 
+- [ ] Definir como uma atividade será marcada como concluída.
+- [ ] Considerar somente as atividades pendentes na geração de um novo planejamento.
 - [ ] Permitir modificar atividades e projetos por meio da interface.
 - [ ] Considerar alterações na duração, no prazo e na prioridade das atividades.
-- [ ] Considerar alterações no prazo e na prioridade dos projetos.
+- [ ] Considerar alterações no prazo e na prioridade dos projetos, caso essa funcionalidade seja mantida.
 - [ ] Considerar inclusão, remoção e reordenação de atividades.
 - [ ] Considerar alterações na disponibilidade.
 - [ ] Descartar as alocações anteriores e gerar um novo planejamento.
@@ -309,13 +345,24 @@ Objetivo: tornar o agendador mais inteligente, acessível e integrado a outras f
 
 ## Decisões de projeto
 
-- O plano é sempre recalculável a partir do estado atual: atividades pendentes, horários disponíveis e data atual.
-- O agendador não altera os dados que recebe. Com a mesma entrada, deve produzir o mesmo plano.
-- A atividade guarda seus dados; o plano, composto por alocações, é um resultado separado e descartável.
+- O planejamento é recalculável a partir do estado atual: atividades pendentes, horários disponíveis e data de referência.
+- O agendador não altera os dados recebidos. A mesma entrada deve produzir o mesmo planejamento.
+- As atividades e os projetos armazenam os dados permanentes; o planejamento, composto por alocações, é um resultado separado e descartável.
 - Uma atividade pode ser avulsa ou pertencer a um único projeto.
-- A ordem das atividades de um projeto é definida pelo usuário e deve ser respeitada pelo agendador.
-- A duração total de um projeto corresponde à soma das durações de suas atividades.
-- A prioridade varia de 1 a 5. Quanto maior o valor, maior a prioridade.
-- O acompanhamento diário avalia se o planejamento foi satisfatório, sem exigir que o usuário informe o progresso em minutos.
+- Os projetos armazenam os IDs de suas atividades, preservando a ordem definida pelo usuário.
+- A duração total de um projeto é calculada a partir das durações de suas atividades, não armazenada como um valor independente.
+- Os prazos são representados internamente por objetos `date`, sem informação de horário.
+- A prioridade individual varia de 1 a 5. A utilização de uma prioridade própria para projetos ainda será definida.
+- O acompanhamento das atividades utiliza um estado de conclusão, sem exigir o registro do progresso em minutos.
+- As alocações armazenam os IDs das atividades, não seus dicionários completos.
 - O agendamento utiliza uma heurística gulosa. Ela é rápida e adequada ao objetivo do projeto, mas não garante a solução ótima.
-- O tempo é armazenado em minutos inteiros para evitar erros de arredondamento.
+- O tempo é armazenado em minutos inteiros.
+- A persistência utiliza JSON, com datas no formato ISO e identificadores que não são reutilizados após exclusões.
+
+### Convenções de implementação
+
+- Funções de consulta retornam `None` quando o registro procurado não existe.
+- Operações de alteração retornam `True` quando executadas e `False` quando não podem ser realizadas.
+- Dados inválidos fornecidos durante a criação ou edição devem produzir um erro claramente definido, preferencialmente `ValueError`.
+- A lógica de negócio não deve depender de `print` ou da interação direta com o usuário.
+- Os testes devem ser mantidos separados do ponto de entrada do programa.
