@@ -1,18 +1,18 @@
 from projetos import verificarConsistencia
 
 def test_verificador_tudo_certo():
-    projetos = [
+    projetosTeste = [
         {"id": 1, "atividades": [10, 11]},
         {"id": 2, "atividades": [20]}
     ]
-    atividades = [
+    atividadesTeste = [
         {"id": 10, "projeto": 1},
         {"id": 11, "projeto": 1},
         {"id": 20, "projeto": 2},
         {"id": 30, "projeto": None}
     ]
 
-    resultado = verificarConsistencia(projetos, atividades)
+    resultado = verificarConsistencia(projetosTeste, atividadesTeste)
 
     esperado = []
     assert resultado == esperado, f"Esperava {esperado}, mas recebi: {resultado}"
