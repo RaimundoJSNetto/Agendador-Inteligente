@@ -94,7 +94,6 @@ Objetivo: estabelecer uma estrutura consistente para representar atividades, pro
 
 - [ ] Criar funções para editar atividades.
 - [ ] Criar funções para editar projetos.
-- [ ] Atualizar os dados relacionados quando a duração de uma atividade for alterada.
 - [ ] Garantir a consistência das associações após as operações de edição.
 - [ ] Validar entradas: nome não vazio, duração inteira maior que zero e prioridade entre 1 e 5.
 - [ ] Definir o comportamento das operações quando os dados informados forem inválidos.
