@@ -11,12 +11,12 @@ def agendar(atividades, blocos): # atribui as atividades aos blocos de horarios 
             antesDoPrazo = bloco["data"] <= atividade["prazo"]
             if cabeNoTempo and antesDoPrazo:
                 alocacoes.append( # cria uma alocacao
-                    {"atividade": atividade, "data": bloco["data"], "dia": bloco["dia"], "inicio": bloco["inicio"], "fim": bloco["inicio"] + atividade["duracao"]}
+                    {"idAtividade": atividade["id"], "data": bloco["data"], "dia": bloco["dia"], "inicio": bloco["inicio"], "fim": bloco["inicio"] + atividade["duracao"]}
                 )
                 bloco["inicio"] += atividade["duracao"]
                 encaixou = True
                 break
         if not encaixou:
-            naoEncaixados.append(atividade)
+            naoEncaixados.append(atividade["id"])
     return alocacoes, naoEncaixados
 
