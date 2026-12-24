@@ -1,6 +1,187 @@
-from projetos import verificarConsistencia
+from consistencia import verificarConsistencia
+from datetime import date
+from agendador import agendar
 
-def test_verificador_tudo_certo():
+def blocoTeste(data, dia, inicio, fim):
+    return {"data": data, "dia": dia, "inicio": inicio, "fim": fim}
+
+def atividadeTeste(id, duracao, prazo, prioridade=3, nome=None, descricao="", projeto=None):
+    return {"id": id, "nome": nome, "descricao": descricao, "prazo": prazo, "prioridade": prioridade, "projeto": projeto, "duracao": duracao}
+
+def test_agendar_atividade_cabe_no_primeiro_bloco():
+    blocos = [blocoTeste(date(2027, 1, 4), "Segunda", 480, 660)]
+    atividades = [atividadeTeste(1, 120, date(2027, 1, 10))]
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    esperado = [{"idAtividade": 1, "data": date(2027, 1, 4), "dia": "Segunda",
+                 "inicio": 480, "fim": 600}]
+    assert alocacoes == esperado, f"Esperava {esperado}, mas recebi: {alocacoes}"
+    assert naoEncaixados == []
+
+def test_agendar_vai_para_o_segundo_bloco_quando_nao_cabe_no_primeiro():
+    blocos = [
+        blocoTeste(date(2027, 1, 4), "Segunda", 480, 540),   # só 1h
+        blocoTeste(date(2027, 1, 5), "Terça", 480, 660),     # 3h
+    ]
+    atividades = [atividadeTeste(1, 120, date(2027, 1, 10))]
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    esperado = [{"idAtividade": 1, "data": date(2027, 1, 5), "dia": "Terça",
+                 "inicio": 480, "fim": 600}]
+    assert alocacoes == esperado, f"Esperava {esperado}, mas recebi: {alocacoes}"
+    assert naoEncaixados == [], f"Esperava nenhuma não encaixada, mas recebi: {naoEncaixados}"
+
+
+def test_agendar_prazo_antes_de_qualquer_bloco():
+    blocos = [blocoTeste(date(2027, 1, 4), "Segunda", 480, 660)]
+    atividades = [atividadeTeste(1, 120, date(2027, 1, 3))]   # prazo no domingo
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    assert alocacoes == [], f"Esperava nenhuma alocação, mas recebi: {alocacoes}"
+    assert naoEncaixados == [1], f"Esperava [1], mas recebi: {naoEncaixados}"
+
+
+def test_agendar_bloco_depois_do_prazo_nao_e_usado():
+    blocos = [
+        blocoTeste(date(2027, 1, 4), "Segunda", 480, 540),   # antes do prazo, mas curto demais
+        blocoTeste(date(2027, 1, 6), "Quarta", 480, 660),    # cabe, mas depois do prazo
+    ]
+    atividades = [atividadeTeste(1, 120, date(2027, 1, 5))]
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    assert alocacoes == [], f"Esperava nenhuma alocação, mas recebi: {alocacoes}"
+    assert naoEncaixados == [1], f"Esperava [1], mas recebi: {naoEncaixados}"
+
+
+def test_agendar_prazo_no_proprio_dia_do_bloco_e_aceito():
+    blocos = [blocoTeste(date(2027, 1, 4), "Segunda", 480, 660)]
+    atividades = [atividadeTeste(1, 120, date(2027, 1, 4))]   # prazo = dia do bloco
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    esperado = [{"idAtividade": 1, "data": date(2027, 1, 4), "dia": "Segunda",
+                 "inicio": 480, "fim": 600}]
+    assert alocacoes == esperado, f"Esperava {esperado}, mas recebi: {alocacoes}"
+    assert naoEncaixados == []
+
+
+def test_agendar_duas_atividades_no_mesmo_bloco_uma_depois_da_outra():
+    blocos = [blocoTeste(date(2027, 1, 4), "Segunda", 480, 720)]   # 4h
+    atividades = [
+        atividadeTeste(1, 120, date(2027, 1, 10)),
+        atividadeTeste(2, 90, date(2027, 1, 10)),
+    ]
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    esperado = [
+        {"idAtividade": 1, "data": date(2027, 1, 4), "dia": "Segunda", "inicio": 480, "fim": 600},
+        {"idAtividade": 2, "data": date(2027, 1, 4), "dia": "Segunda", "inicio": 600, "fim": 690},
+    ]
+    assert alocacoes == esperado, f"Esperava {esperado}, mas recebi: {alocacoes}"
+    assert naoEncaixados == []
+
+
+def test_agendar_prioridade_desempata_prazos_iguais():
+    blocos = [
+        blocoTeste(date(2027, 1, 4), "Segunda", 480, 660),   # 3h: só cabe uma de 2h
+        blocoTeste(date(2027, 1, 5), "Terça", 480, 660),
+    ]
+    atividades = [
+        atividadeTeste(1, 120, date(2027, 1, 10), prioridade=2),
+        atividadeTeste(2, 120, date(2027, 1, 10), prioridade=5),
+    ]
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    esperado = [
+        {"idAtividade": 2, "data": date(2027, 1, 4), "dia": "Segunda", "inicio": 480, "fim": 600},
+        {"idAtividade": 1, "data": date(2027, 1, 5), "dia": "Terça", "inicio": 480, "fim": 600},
+    ]
+    assert alocacoes == esperado, f"Esperava {esperado}, mas recebi: {alocacoes}"
+    assert naoEncaixados == []
+
+
+def test_agendar_prazo_mais_cedo_vence_prioridade_maior():
+    blocos = [
+        blocoTeste(date(2027, 1, 4), "Segunda", 480, 660),
+        blocoTeste(date(2027, 1, 5), "Terça", 480, 660),
+    ]
+    atividades = [
+        atividadeTeste(1, 120, date(2027, 1, 6), prioridade=1),    # prazo mais cedo, prioridade baixa
+        atividadeTeste(2, 120, date(2027, 1, 10), prioridade=5),   # prazo mais tarde, prioridade alta
+    ]
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    esperado = [
+        {"idAtividade": 1, "data": date(2027, 1, 4), "dia": "Segunda", "inicio": 480, "fim": 600},
+        {"idAtividade": 2, "data": date(2027, 1, 5), "dia": "Terça", "inicio": 480, "fim": 600},
+    ]
+    assert alocacoes == esperado, f"Esperava {esperado}, mas recebi: {alocacoes}"
+    assert naoEncaixados == []
+
+
+def test_agendar_limite_exato_de_tempo():
+    blocos = [blocoTeste(date(2027, 1, 4), "Segunda", 480, 660)]   # 180 min
+
+    alocacoes, naoEncaixados = agendar([atividadeTeste(1, 180, date(2027, 1, 10))], blocos)
+    assert len(alocacoes) == 1, f"180 em 180 deveria caber, mas recebi: {alocacoes}"
+    assert alocacoes[0]["fim"] == 660
+    assert naoEncaixados == []
+
+    alocacoes, naoEncaixados = agendar([atividadeTeste(1, 181, date(2027, 1, 10))], blocos)
+    assert alocacoes == [], f"181 em 180 não deveria caber, mas recebi: {alocacoes}"
+    assert naoEncaixados == [1]
+
+
+def test_agendar_so_uma_das_atividades_cabe():
+    blocos = [blocoTeste(date(2027, 1, 4), "Segunda", 480, 660)]   # 3h
+    atividades = [
+        atividadeTeste(1, 120, date(2027, 1, 10)),
+        atividadeTeste(2, 120, date(2027, 1, 10)),   # sobra só 1h: não cabe
+    ]
+
+    alocacoes, naoEncaixados = agendar(atividades, blocos)
+
+    assert [a["idAtividade"] for a in alocacoes] == [1], f"Recebi: {alocacoes}"
+    assert naoEncaixados == [2], f"Esperava [2], mas recebi: {naoEncaixados}"
+
+
+def test_agendar_sem_blocos_ou_sem_atividades():
+    alocacoes, naoEncaixados = agendar([atividadeTeste(1, 60, date(2027, 1, 10))], [])
+    assert alocacoes == []
+    assert naoEncaixados == [1]
+
+    alocacoes, naoEncaixados = agendar([], [blocoTeste(date(2027, 1, 4), "Segunda", 480, 660)])
+    assert alocacoes == []
+    assert naoEncaixados == []
+
+
+def test_agendar_nao_altera_os_dados_que_recebe():
+    blocos = [
+        blocoTeste(date(2027, 1, 4), "Segunda", 480, 720),
+        blocoTeste(date(2027, 1, 5), "Terça", 480, 720),
+    ]
+    atividades = [
+        atividadeTeste(1, 120, date(2027, 1, 10)),   # propositalmente fora da ordem de prazo
+        atividadeTeste(2, 90, date(2027, 1, 6)),
+    ]
+    blocosAntes = [b.copy() for b in blocos]
+    idsAntes = [a["id"] for a in atividades]
+
+    primeiro = agendar(atividades, blocos)
+    segundo = agendar(atividades, blocos)
+
+    assert blocos == blocosAntes, "O agendar alterou a lista de blocos que recebeu"
+    assert [a["id"] for a in atividades] == idsAntes, "O agendar reordenou a lista de atividades"
+    assert primeiro == segundo, f"Duas chamadas deram resultados diferentes: {primeiro} e {segundo}"
+    
+def test_verificador_tudo_certo(): # os testes de verificadores sao de verificacao de consistencia
     projetosTeste = [
         {"id": 1, "atividades": [10, 11]},
         {"id": 2, "atividades": [20]}

@@ -1,11 +1,5 @@
 projetos = []
-atividades = [
-    
-]
-
-'''criarAtividade("Estruturar o estudo dos projetos pessoais", horasParaMinutos(2), textoParaData("27/12/2026"), prioridade=1),
-criarAtividade("Estruturar o estudo de xadrez", horasParaMinutos(2), textoParaData("31/12/2026"), prioridade=2),
-criarAtividade("Estruturar o estudo a IC", horasParaMinutos(2), textoParaData("31/12/2026"), prioridade=3)'''
+atividades = []
 
 proximo_id_atividade = 1
 proximo_id_projeto = 1
