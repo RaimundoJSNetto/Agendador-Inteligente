@@ -21,3 +21,10 @@ def adicionarProjetoAosDados(projeto):
 
 def adicionarAtividadeAosDados(atividade):
     atividades.append(atividade)
+
+def resetarDados():
+    global atividades, projetos, proximo_id_atividade, proximo_id_projeto
+    atividades.clear()
+    projetos.clear()
+    proximo_id_atividade = 1
+    proximo_id_projeto = 1

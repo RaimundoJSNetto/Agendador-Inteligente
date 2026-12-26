@@ -4,7 +4,7 @@ from atividades import criarAtividade
 from projetos import criarProjeto, adicionarAtividadeAoProjeto, getProjeto, removerAtividadeDoProjeto, reordenarAtividadeNaListaDoProjeto, duracaoTotalDoProjeto
 from agendador import agendar
 from apresentacao import imprimirProjeto
-from dados import atividades, projetos
+from dados import atividades, projetos, resetarDados
 from apresentacao import imprimirAtividades, imprimirAgenda
 from tempo import textoParaData
 
@@ -33,10 +33,15 @@ def main():
     criarAtividade("Estruturar o estudo dos projetos pessoais", "desc1",horasParaMinutos(2), textoParaData("27/12/2026"), prioridade=1),
     criarAtividade("Estruturar o estudo de xadrez", "desc2", horasParaMinutos(2), textoParaData("31/12/2026"), prioridade=2),
     criarAtividade("Estruturar o estudo a IC", "desc3", horasParaMinutos(2), textoParaData("31/12/2026"), prioridade=3)
+    imprimirAtividades(atividades)
 
-    blocos = criarBlocos(disponibilidade)
-    alocacoes, naoEncaixados = agendar(atividades, blocos)
-    imprimirAgenda(alocacoes, naoEncaixados)
+    resetarDados()
+
+    criarAtividade("Estruturar o estudo de xadrez", "desc2", horasParaMinutos(2), textoParaData("31/12/2026"), prioridade=2),
+    criarAtividade("Estruturar o estudo a IC", "desc3", horasParaMinutos(2), textoParaData("31/12/2026"), prioridade=3)
+    imprimirAtividades(atividades)
+
+
 
 
 if __name__ == "__main__":
